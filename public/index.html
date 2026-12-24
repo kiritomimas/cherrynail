@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cherry Nail — Quản Lý Shop Nail</title>
+  <link rel="icon" href="/CherryNail_Logo.jpg" type="image/jpeg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="login-screen" id="loginOverlay">
+    <div class="login-card" id="loginForm" role="region" aria-label="Đăng nhập">
+      <div class="brand" style="justify-content:center;flex-direction:column;text-align:center;margin-bottom:10px;gap:6px;">
+        <img src="/CherryNail_Logo.jpg" alt="Cherry Nail Logo" class="login-logo" />
+        <p class="brand-sub" style="margin:0;">HỆ THỐNG QUẢN LÝ</p>
+      </div>
+      <div class="student-pill" style="margin-bottom:14px;">37 Hồ Dắc Di, Huế • 0932518773</div>
+      <div class="form-group">
+        <label for="loginUsername">Tên đăng nhập</label>
+        <input id="loginUsername" name="username" required autocomplete="off" placeholder="Nhập tên đăng nhập..." />
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Mật khẩu</label>
+        <input id="loginPassword" name="password" type="password" required autocomplete="off" placeholder="Nhập mật khẩu..." />
+      </div>
+      <p id="loginError" class="login-error" hidden></p>
+      <button class="btn btn-primary btn-full btn-lg" id="loginSubmitBtn" type="button">Đăng nhập</button>
+    </div>
+  </div>
+
+  <div class="app-shell" id="appShell" hidden>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">
+          <img src="/CherryNail_Logo.jpg" alt="Cherry Nail Logo" class="brand-logo" />
+        </div>
+        <div>
+          <h1 class="brand-script">Cherry nail</h1>
+          <p class="brand-sub">NAIL • GỘI ĐẦU • NỐI MI</p>
+        </div>
+      </div>
+
+      <div class="student-pill">GIÁ HỌC SINH - SINH VIÊN</div>
+
+      <nav class="nav-menu" aria-label="Điều hướng chính">
+        <button class="nav-btn active" data-tab="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+          <span>Tổng quan</span>
+        </button>
+        <button class="nav-btn" data-tab="pos">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 3h16v18l-3-2-2 2-3-2-3 2-2-2-3 2V3z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+          <span>Tính tiền (POS)</span>
+        </button>
+        <button class="nav-btn" data-tab="appointments">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+          <span>Lịch hẹn</span>
+        </button>
+        <button class="nav-btn" data-tab="services">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4L12 2z"/></svg>
+          <span>Menu &amp; Bảng giá</span>
+        </button>
+        <button class="nav-btn" data-tab="customers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.5 5-5 8-5s6.2 1.5 8 5"/></svg>
+          <span>Khách hàng</span>
+        </button>
+        <button class="nav-btn" data-tab="staff" data-admin-only="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1.5-3 4-4.5 7-4.5"/><circle cx="17" cy="9" r="3"/><path d="M14 20c1.2-2.2 3.2-3.5 6-3.5"/></svg>
+          <span>Nhân viên</span>
+        </button>
+        <button class="nav-btn" data-tab="invoices">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+          <span>Lịch sử hóa đơn</span>
+        </button>
+        <button class="nav-btn" data-tab="revenue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+          <span>Doanh thu</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="shop-card" id="shopInfoSidebar">
+          <div class="shop-card-title">Cherry nail — Huế</div>
+          <div class="shop-card-line">Add: 37 Hồ Dắc Di, Huế</div>
+          <div class="shop-card-line">Phone: 0932518773</div>
+          <div class="shop-card-line">Face: Cherry nail</div>
+        </div>
+        <button class="btn btn-ghost btn-full" id="logoutBtn" type="button">Đăng xuất</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="menu-hero">
+        <div class="menu-hero-left">
+          <div class="ribbon-tag">NAIL - GỘI ĐẦU - NỐI MI</div>
+          <h2 id="pageTitle">Tổng quan cửa hàng</h2>
+          <p id="pageSubtitle" class="muted">Giá học sinh - sinh viên • Càng xinh, càng tiết kiệm</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="db-pill" id="userBadge">Tài khoản</span>
+          <button class="btn btn-primary" id="quickPosBtn">+ Tạo hóa đơn</button>
+        </div>
+      </header>
+
+      <!-- TAB 1: DASHBOARD -->
+      <section class="tab-panel active" id="tab-dashboard">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Doanh thu hôm nay</span>
+            <strong class="kpi-value" id="kpiTodayRev">0 đ</strong>
+            <span class="kpi-sub" id="kpiTodayCount">0 hóa đơn hôm nay</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Tổng doanh thu</span>
+            <strong class="kpi-value" id="kpiTotalRev">0 đ</strong>
+            <span class="kpi-sub" id="kpiTotalInv">0 hóa đơn đã lưu</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Lịch hẹn hôm nay</span>
+            <strong class="kpi-value" id="kpiTodayAppt">0</strong>
+            <span class="kpi-sub" id="kpiPendingAppt">0 lịch đang chờ</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Dịch vụ / Khách hàng</span>
+            <strong class="kpi-value" id="kpiSrvCust">0 / 0</strong>
+            <span class="kpi-sub">Đồng bộ từ Excel DB</span>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="card menu-frame">
+            <div class="card-header">
+              <div class="menu-pill-title">LỊCH HẸN SẮP TỚI</div>
+              <button class="btn btn-sm btn-outline" data-goto="appointments">Xem tất cả</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Ngày / Giờ</th>
+                    <th>Khách hàng</th>
+                    <th>Dịch vụ</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="dashApptBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card menu-frame">
+            <div class="card-header">
+              <div class="menu-pill-title">HÓA ĐƠN GẦN NHẤT</div>
+              <button class="btn btn-sm btn-outline" data-goto="invoices">Xem tất cả</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mã HĐ</th>
+                    <th>Khách hàng</th>
+                    <th>Thành tiền</th>
+                    <th>Thanh toán</th>
+                  </tr>
+                </thead>
+                <tbody id="dashInvBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: POS -->
+      <section class="tab-panel" id="tab-pos">
+        <div class="pos-layout">
+          <div class="pos-catalog card menu-frame">
+            <div class="pos-filters">
+              <input type="search" id="posSearch" aria-label="Tìm kiếm dịch vụ" placeholder="Tìm nhanh dịch vụ (vd: sơn gel, gội đầu, đắp bột...)" />
+              <div class="chip-group" id="posCategoryChips"></div>
+            </div>
+            <div class="service-grid" id="posServiceGrid"></div>
+          </div>
+
+          <div class="pos-cart card menu-frame">
+            <div class="card-header">
+              <div class="menu-pill-title">PHIẾU TÍNH TIỀN</div>
+              <button class="btn btn-sm btn-ghost" id="clearCartBtn">Xóa giỏ</button>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="posCustomerName">Tên khách hàng</label>
+                <input type="text" id="posCustomerName" list="customerDatalist" placeholder="Khách lẻ" />
+                <datalist id="customerDatalist"></datalist>
+              </div>
+              <div class="form-group">
+                <label for="posCustomerPhone">Số điện thoại</label>
+                <input type="text" id="posCustomerPhone" placeholder="Tùy chọn (tự lưu KH)" />
+              </div>
+            </div>
+
+            <div class="cart-items" id="posCartItems">
+              <div class="empty-state">Chưa chọn dịch vụ nào. Nhấn vào dịch vụ bên trái để thêm.</div>
+            </div>
+
+            <div class="cart-summary">
+              <div class="summary-row">
+                <span>Tạm tính</span>
+                <strong id="posSubtotal">0 đ</strong>
+              </div>
+              <div class="summary-row">
+                <label for="posDiscount">Giảm giá (VNĐ)</label>
+                <input type="number" id="posDiscount" min="0" step="5000" value="0" class="input-compact" />
+              </div>
+              <div class="summary-row total-row">
+                <span>Thành tiền</span>
+                <strong id="posTotal">0 đ</strong>
+              </div>
+              <div class="form-group">
+                <label for="posStaff">Nhân viên thực hiện</label>
+                <input type="text" id="posStaff" list="posStaffDatalist" placeholder="Chọn hoặc nhập tên nhân viên..." />
+                <datalist id="posStaffDatalist"></datalist>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="posPaymentMethod">Thanh toán</label>
+                  <select id="posPaymentMethod">
+                    <option value="Tiền mặt">Tiền mặt</option>
+                    <option value="Chuyển khoản">Chuyển khoản</option>
+                    <option value="Ví điện tử">Ví điện tử</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="posNote">Ghi chú</label>
+                  <input type="text" id="posNote" placeholder="Ghi chú thêm..." />
+                </div>
+              </div>
+              <button class="btn btn-primary btn-full btn-lg" id="checkoutBtn">
+                Thanh toán &amp; Lưu hóa đơn
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: APPOINTMENTS -->
+      <section class="tab-panel" id="tab-appointments">
+        <div class="card menu-frame">
+          <div class="card-header">
+            <div class="toolbar">
+              <input type="search" id="apptSearch" aria-label="Tìm lịch hẹn" placeholder="Tìm khách, SĐT, dịch vụ..." />
+              <select id="apptStatusFilter" aria-label="Lọc trạng thái lịch hẹn">
+                <option value="">Tất cả trạng thái</option>
+                <option value="Chờ xác nhận">Chờ xác nhận</option>
+                <option value="Đã xác nhận">Đã xác nhận</option>
+                <option value="Đang làm">Đang làm</option>
+                <option value="Hoàn thành">Hoàn thành</option>
+                <option value="Đã hủy">Đã hủy</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="newApptBtn">+ Đặt lịch hẹn</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã hẹn</th>
+                  <th>Ngày &amp; Giờ</th>
+                  <th>Khách hàng</th>
+                  <th>SĐT</th>
+                  <th>Dịch vụ dự kiến</th>
+                  <th>Nhân viên</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="apptTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: SERVICES (Menu Card View + Table View) -->
+      <section class="tab-panel" id="tab-services">
+        <div class="card menu-frame" style="margin-bottom:16px;">
+          <div class="card-header">
+            <div class="toolbar">
+              <input type="search" id="srvSearch" aria-label="Tìm dịch vụ" placeholder="Tìm tên dịch vụ..." />
+              <select id="srvCatFilter" aria-label="Lọc nhóm dịch vụ">
+                <option value="">Tất cả nhóm dịch vụ</option>
+              </select>
+            </div>
+            <div class="toolbar" style="flex:0 0 auto;">
+              <button class="btn btn-outline btn-sm" id="toggleMenuModeBtn">Xem dạng bảng</button>
+              <button class="btn btn-primary" id="newServiceBtn" data-admin-only="true">+ Thêm dịch vụ</button>
+            </div>
+          </div>
+
+          <!-- Menu Board Layout inspired by the 2 images -->
+          <div class="menu-board-grid" id="srvMenuBoard"></div>
+
+          <!-- Table Layout -->
+          <div class="table-wrap" id="srvTableWrap" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th>STT</th>
+                  <th>Nhóm dịch vụ</th>
+                  <th>Tên dịch vụ</th>
+                  <th>Giá hiển thị</th>
+                  <th>Giá tối thiểu</th>
+                  <th>Giá tối đa</th>
+                  <th>Đơn vị / Ghi chú</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="srvTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: CUSTOMERS -->
+      <section class="tab-panel" id="tab-customers">
+        <div class="card menu-frame">
+          <div class="card-header">
+            <div class="toolbar">
+              <input type="search" id="custSearch" aria-label="Tìm khách hàng" placeholder="Tìm tên khách hoặc SĐT..." />
+            </div>
+            <button class="btn btn-primary" id="newCustomerBtn">+ Thêm khách hàng</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Họ tên</th>
+                  <th>Số điện thoại</th>
+                  <th>Số lần đến</th>
+                  <th>Tổng chi tiêu</th>
+                  <th>Ghi chú</th>
+                  <th>Ngày tạo</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="custTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5B: STAFF -->
+      <section class="tab-panel" id="tab-staff">
+        <div class="card menu-frame">
+          <div class="card-header">
+            <div class="toolbar">
+              <input type="search" id="staffSearch" aria-label="Tìm nhân viên" placeholder="Tìm tên nhân viên, SĐT, chuyên môn..." />
+            </div>
+            <button class="btn btn-primary" id="newStaffBtn">+ Thêm nhân viên</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Họ tên</th>
+                  <th>Tài khoản</th>
+                  <th>Số điện thoại</th>
+                  <th>Chuyên môn</th>
+                  <th>Trạng thái</th>
+                  <th>Số lịch hẹn</th>
+                  <th>Ghi chú</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="staffTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: INVOICES -->
+      <section class="tab-panel" id="tab-invoices">
+        <div class="card menu-frame">
+          <div class="card-header">
+            <div class="toolbar">
+              <input type="search" id="invSearch" aria-label="Tìm hóa đơn" placeholder="Tìm mã HĐ, tên khách, SĐT, NV..." />
+              <input type="date" id="invDate" aria-label="Lọc theo ngày" />
+            </div>
+            <span class="db-pill" id="invSummaryCount">0 hóa đơn</span>
+          </div>
+          <div class="table-wrap">
+            <table class="inv-table">
+              <thead>
+                <tr>
+                  <th>Mã HĐ / Thời gian</th>
+                  <th>Khách hàng</th>
+                  <th>Nhân viên</th>
+                  <th>Dịch vụ</th>
+                  <th class="num">Tạm tính</th>
+                  <th class="num">Giảm giá</th>
+                  <th class="num">Thành tiền</th>
+                  <th>Thanh toán</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="invTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <!-- TAB 7: REVENUE -->
+      <section class="tab-panel" id="tab-revenue">
+        <div class="card menu-frame" style="margin-bottom:16px;">
+          <div class="card-header">
+            <div class="toolbar">
+              <label style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px;">
+                Theo ngày:
+                <input type="date" id="revDate" />
+              </label>
+              <label style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px;">
+                Theo tháng:
+                <input type="month" id="revMonth" />
+              </label>
+            </div>
+          </div>
+          <div class="kpi-grid" style="margin-bottom:0;">
+            <div class="kpi-card">
+              <span class="kpi-label">Doanh thu tiệm theo ngày</span>
+              <strong class="kpi-value" id="revShopDay">0 đ</strong>
+              <span class="kpi-sub" id="revShopDayCount">0 hóa đơn</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Doanh thu tiệm theo tháng</span>
+              <strong class="kpi-value" id="revShopMonth">0 đ</strong>
+              <span class="kpi-sub" id="revShopMonthCount">0 hóa đơn</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card menu-frame">
+          <div class="card-header">
+            <div class="menu-pill-title">DOANH THU THEO NHÂN VIÊN</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nhân viên</th>
+                  <th>Số HĐ (Ngày)</th>
+                  <th>Doanh thu ngày</th>
+                  <th>Số HĐ (Tháng)</th>
+                  <th>Doanh thu tháng</th>
+                </tr>
+              </thead>
+              <tbody id="revStaffBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 id="modalTitle">Tiêu đề</h3>
+        <button class="btn btn-ghost btn-sm" id="modalCloseBtn" aria-label="Đóng hộp thoại">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

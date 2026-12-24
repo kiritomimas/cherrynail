@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: cherrynail
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.10
+      - key: GDRIVE_FILE_ID
+        value: 1iNh-kMZO_Nmm0pdPoO64311C5OV8NIWC
+      - key: GOOGLE_SERVICE_ACCOUNT_JSON
+        sync: false
