@@ -667,7 +667,7 @@ def upsert_appointment(payload, aid=None):
         return aid
 
 
-def create_invoice(payload):
+def create_invoice(payload, user=None):
     with DB_LOCK:
         wb = openpyxl.load_workbook(DB_PATH)
         ws_inv = wb["Hóa đơn"]
@@ -682,7 +682,10 @@ def create_invoice(payload):
         total = max(0, subtotal - discount)
         payment_method = str(payload.get("paymentMethod", "Tiền mặt")).strip()
         note = str(payload.get("note", "")).strip()
-        staff = str(payload.get("staff", "")).strip()
+        if user and user.get("role") != "admin":
+            staff = str(user.get("name") or user.get("username") or "").strip()
+        else:
+            staff = str(payload.get("staff", "")).strip() or ADMIN_USER
 
         appointment_id = str(payload.get("appointmentId") or "").strip()
         appt_row = None
@@ -902,9 +905,10 @@ class CherryNailHandler(BaseHTTPRequestHandler):
                 aid = upsert_appointment(payload)
                 self._send_json(201, {"ok": True, "id": aid, "data": read_all_data()})
             elif path == "/api/invoices":
-                if not self._require_auth():
+                user = self._require_auth()
+                if not user:
                     return
-                inv = create_invoice(payload)
+                inv = create_invoice(payload, user=user)
                 self._send_json(201, {"ok": True, "invoice": inv, "data": read_all_data()})
             else:
                 self._send_json(404, {"error": "Endpoint không tồn tại"})

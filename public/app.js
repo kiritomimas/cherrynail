@@ -49,6 +49,8 @@ async function api(url, method = "GET", body = null) {
 }
 
 const isAdmin = () => state.user?.role === "admin";
+const defaultPosStaff = () =>
+  isAdmin() ? "admin" : state.user?.name || state.user?.username || "";
 
 function applyRolePermissions() {
   const admin = isAdmin();
@@ -58,6 +60,13 @@ function applyRolePermissions() {
   const badge = document.getElementById("userBadge");
   if (state.user && badge) {
     badge.textContent = `${state.user.name} (${admin ? "Admin" : "Nhân viên"})`;
+  }
+  const posStaffEl = document.getElementById("posStaff");
+  if (posStaffEl) {
+    posStaffEl.disabled = !admin;
+    if (!admin || !posStaffEl.value.trim()) {
+      posStaffEl.value = defaultPosStaff();
+    }
   }
   if (!admin && state.activeTab === "staff") {
     switchTab("dashboard");
@@ -985,7 +994,9 @@ window.apptToPos = (aid) => {
   state.posAppointmentCode = appt.code;
   document.getElementById("posCustomerName").value = appt.customerName;
   document.getElementById("posCustomerPhone").value = appt.phone || "";
-  document.getElementById("posStaff").value = appt.staff || "";
+  document.getElementById("posStaff").value = isAdmin()
+    ? appt.staff || "admin"
+    : defaultPosStaff();
   switchTab("pos");
   renderCart();
   showToast(`Đã chuyển lịch ${appt.code} (${appt.customerName}) sang Tính tiền`);
@@ -1093,7 +1104,9 @@ document.getElementById("checkoutBtn").onclick = async () => {
     appointmentId: state.posAppointmentId || "",
     customerName: document.getElementById("posCustomerName").value.trim() || "Khách lẻ",
     phone: document.getElementById("posCustomerPhone").value.trim(),
-    staff: document.getElementById("posStaff").value.trim(),
+    staff: isAdmin()
+      ? document.getElementById("posStaff").value.trim() || "admin"
+      : defaultPosStaff(),
     discount: Number(document.getElementById("posDiscount").value || 0),
     paymentMethod: document.getElementById("posPaymentMethod").value,
     note: document.getElementById("posNote").value.trim(),
@@ -1113,7 +1126,7 @@ document.getElementById("checkoutBtn").onclick = async () => {
     state.posAppointmentCode = "";
     document.getElementById("posCustomerName").value = "";
     document.getElementById("posCustomerPhone").value = "";
-    document.getElementById("posStaff").value = "";
+    document.getElementById("posStaff").value = defaultPosStaff();
     document.getElementById("posDiscount").value = "0";
     document.getElementById("posNote").value = "";
     applyData(res.data);
