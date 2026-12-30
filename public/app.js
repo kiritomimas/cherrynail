@@ -437,13 +437,13 @@ function renderAppointments() {
     ? rows
         .map(
           (a) => `<tr>
-          <td><strong>${a.code}</strong></td>
-          <td>${a.date}<br><span class="muted">${a.time}</span></td>
-          <td><strong>${a.customerName}</strong></td>
-          <td>${a.phone || "-"}</td>
-          <td>${a.services || "-"}</td>
-          <td>${a.staff || "-"}</td>
-          <td>
+          <td data-label="Mã hẹn"><strong>${a.code}</strong></td>
+          <td data-label="Ngày & Giờ">${a.date} • ${a.time}</td>
+          <td data-label="Khách hàng"><strong>${a.customerName}</strong></td>
+          <td data-label="SĐT">${a.phone || "-"}</td>
+          <td data-label="Dịch vụ">${a.services || "-"}</td>
+          <td data-label="Nhân viên">${a.staff || "-"}</td>
+          <td data-label="Trạng thái">
             <select aria-label="Trạng thái lịch ${a.code}" ${a.invoiceCode ? "disabled" : ""} onchange="updateApptStatus('${a.id}', this.value)">
               ${statuses
                 .map(
@@ -452,7 +452,8 @@ function renderAppointments() {
                 .join("")}
             </select>
           </td>
-          <td>
+          <td data-label="Thao tác">
+            <div class="action-group">
             ${
               a.invoiceCode
                 ? `<span class="badge">Đã TT (${a.invoiceCode})</span>`
@@ -464,6 +465,7 @@ function renderAppointments() {
                 ? `<button class="btn btn-sm btn-danger" onclick="removeAppt('${a.id}')">Xóa</button>`
                 : ""
             }
+            </div>
           </td>
         </tr>`
         )
@@ -485,19 +487,21 @@ function renderCustomers() {
           );
           const spent = invs.reduce((s, i) => s + Number(i.total || 0), 0);
           return `<tr>
-            <td><strong>${c.name}</strong></td>
-            <td>${c.phone || "-"}</td>
-            <td>${invs.length}</td>
-            <td><strong>${fmtVnd(spent)}</strong></td>
-            <td>${c.note || "-"}</td>
-            <td>${c.createdAt || "-"}</td>
-            <td>
-              <button class="btn btn-sm btn-outline" onclick="openCustomerModal('${c.id}')">Sửa</button>
-              ${
-                isAdmin()
-                  ? `<button class="btn btn-sm btn-danger" onclick="removeCustomer('${c.id}')">Xóa</button>`
-                  : ""
-              }
+            <td data-label="Họ tên"><strong>${c.name}</strong></td>
+            <td data-label="SĐT">${c.phone || "-"}</td>
+            <td data-label="Số lần đến">${invs.length}</td>
+            <td data-label="Tổng chi tiêu"><strong>${fmtVnd(spent)}</strong></td>
+            <td data-label="Ghi chú">${c.note || "-"}</td>
+            <td data-label="Ngày tạo">${c.createdAt || "-"}</td>
+            <td data-label="Thao tác">
+              <div class="action-group">
+                <button class="btn btn-sm btn-outline" onclick="openCustomerModal('${c.id}')">Sửa</button>
+                ${
+                  isAdmin()
+                    ? `<button class="btn btn-sm btn-danger" onclick="removeCustomer('${c.id}')">Xóa</button>`
+                    : ""
+                }
+              </div>
             </td>
           </tr>`;
         })
@@ -527,15 +531,15 @@ function renderInvoices() {
         .map((i) => {
           const summary = (i.items || []).map((x) => `${x.name} x${x.qty}`).join(", ");
           return `<tr>
-            <td class="nowrap"><strong>${i.code}</strong><br><span class="muted">${i.createdAt}</span></td>
-            <td><strong>${i.customerName}</strong><br><span class="muted">${i.phone || ""}</span></td>
-            <td class="nowrap">${i.staff || "-"}</td>
-            <td class="inv-services">${summary}</td>
-            <td class="num">${fmtVnd(i.subtotal)}</td>
-            <td class="num">${fmtVnd(i.discount)}</td>
-            <td class="num"><strong>${fmtVnd(i.total)}</strong></td>
-            <td class="nowrap"><span class="badge">${i.paymentMethod}</span></td>
-            <td>
+            <td class="nowrap" data-label="Mã HĐ"><strong>${i.code}</strong><br><span class="muted">${i.createdAt}</span></td>
+            <td data-label="Khách hàng"><strong>${i.customerName}</strong><br><span class="muted">${i.phone || ""}</span></td>
+            <td class="nowrap" data-label="Nhân viên">${i.staff || "-"}</td>
+            <td class="inv-services" data-label="Dịch vụ">${summary}</td>
+            <td class="num" data-label="Tạm tính">${fmtVnd(i.subtotal)}</td>
+            <td class="num" data-label="Giảm giá">${fmtVnd(i.discount)}</td>
+            <td class="num" data-label="Thành tiền"><strong>${fmtVnd(i.total)}</strong></td>
+            <td class="nowrap" data-label="Thanh toán"><span class="badge">${i.paymentMethod}</span></td>
+            <td data-label="Thao tác">
               <div class="action-group">
                 <button class="btn btn-sm btn-outline" onclick="showBillModal('${i.id}')">Xem bill</button>
                 ${
@@ -568,16 +572,18 @@ function renderStaff() {
             (a) => (a.staff || "").trim().toLowerCase() === s.name.trim().toLowerCase()
           );
           return `<tr>
-            <td><strong>${s.name}</strong></td>
-            <td><code>${s.username || "-"}</code></td>
-            <td>${s.phone || "-"}</td>
-            <td>${s.specialty || "-"}</td>
-            <td><span class="badge">${s.status || "Đang làm"}</span></td>
-            <td>${appts.length}</td>
-            <td>${s.note || "-"}</td>
-            <td>
-              <button class="btn btn-sm btn-outline" onclick="openStaffModal('${s.id}')">Sửa</button>
-              <button class="btn btn-sm btn-danger" onclick="removeStaff('${s.id}')">Xóa</button>
+            <td data-label="Họ tên"><strong>${s.name}</strong></td>
+            <td data-label="Tài khoản"><code>${s.username || "-"}</code></td>
+            <td data-label="SĐT">${s.phone || "-"}</td>
+            <td data-label="Chuyên môn">${s.specialty || "-"}</td>
+            <td data-label="Trạng thái"><span class="badge">${s.status || "Đang làm"}</span></td>
+            <td data-label="Số lịch hẹn">${appts.length}</td>
+            <td data-label="Ghi chú">${s.note || "-"}</td>
+            <td data-label="Thao tác">
+              <div class="action-group">
+                <button class="btn btn-sm btn-outline" onclick="openStaffModal('${s.id}')">Sửa</button>
+                <button class="btn btn-sm btn-danger" onclick="removeStaff('${s.id}')">Xóa</button>
+              </div>
             </td>
           </tr>`;
         })
@@ -628,20 +634,20 @@ function renderRevenue() {
     ? rows
         .map(
           (r) => `<tr>
-            <td><strong>${r.name}</strong></td>
-            <td>${r.dayCount}</td>
-            <td><strong>${fmtVnd(r.dayRev)}</strong></td>
-            <td>${r.monthCount}</td>
-            <td><strong>${fmtVnd(r.monthRev)}</strong></td>
+            <td data-label="Nhân viên"><strong>${r.name}</strong></td>
+            <td data-label="Số HĐ (Ngày)">${r.dayCount}</td>
+            <td data-label="Doanh thu ngày"><strong>${fmtVnd(r.dayRev)}</strong></td>
+            <td data-label="Số HĐ (Tháng)">${r.monthCount}</td>
+            <td data-label="Doanh thu tháng"><strong>${fmtVnd(r.monthRev)}</strong></td>
           </tr>`
         )
         .join("") +
       `<tr style="background:var(--surface-soft);font-weight:700;">
-        <td>Tổng cộng tiệm</td>
-        <td>${dayInvs.length}</td>
-        <td>${fmtVnd(sumTotal(dayInvs))}</td>
-        <td>${monthInvs.length}</td>
-        <td>${fmtVnd(sumTotal(monthInvs))}</td>
+        <td data-label="Tổng">Tổng cộng tiệm</td>
+        <td data-label="Số HĐ (Ngày)">${dayInvs.length}</td>
+        <td data-label="Doanh thu ngày">${fmtVnd(sumTotal(dayInvs))}</td>
+        <td data-label="Số HĐ (Tháng)">${monthInvs.length}</td>
+        <td data-label="Doanh thu tháng">${fmtVnd(sumTotal(monthInvs))}</td>
       </tr>`
     : `<tr><td colspan="5" class="empty-state">Chưa có dữ liệu doanh thu</td></tr>`;
 }
