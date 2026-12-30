@@ -106,6 +106,86 @@
 
       <!-- TAB 1: DASHBOARD -->
       <section class="tab-panel active" id="tab-dashboard">
+        <!-- Mobile Native-App Home Layout -->
+        <div class="mobile-only">
+          <div class="mobile-home-hero">
+            <div class="mobile-date" id="mTodayDate">Hôm nay</div>
+            <div class="mobile-rev-card">
+              <div class="mobile-rev-top">
+                <div class="mobile-rev-label">
+                  <span>Doanh thu hôm nay</span>
+                  <button type="button" class="eye-btn" id="toggleRevMaskBtn" aria-label="Ẩn hoặc hiện doanh thu">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="18" height="18"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                  </button>
+                </div>
+                <button type="button" class="link-more" data-goto="revenue">Xem thêm ›</button>
+              </div>
+              <div class="mobile-rev-amount" id="mKpiTodayRev">0 đ</div>
+              <div class="mobile-rev-split">
+                <div>
+                  <span class="muted">Hóa đơn hôm nay</span>
+                  <strong id="mKpiTodayCount">0 đơn</strong>
+                </div>
+                <div>
+                  <span class="muted">Lịch hẹn hôm nay</span>
+                  <strong id="mKpiTodayAppt">0 lịch</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mobile-quick-card">
+            <div class="mobile-quick-head">
+              <h3>Truy cập nhanh</h3>
+              <button type="button" class="link-more" data-goto="services">Xem thêm ›</button>
+            </div>
+            <div class="mobile-quick-grid">
+              <button type="button" class="quick-tile" data-goto="pos">
+                <span class="quick-icon qi-rose">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 3h16v18l-3-2-2 2-3-2-3 2-2-2-3 2V3z"/><path d="M8 8h8M8 12h6"/></svg>
+                </span>
+                <span>Tính tiền</span>
+              </button>
+              <button type="button" class="quick-tile" data-goto="appointments">
+                <span class="quick-icon qi-amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                </span>
+                <span>Lịch hẹn</span>
+              </button>
+              <button type="button" class="quick-tile" data-goto="services">
+                <span class="quick-icon qi-peach">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 2l2.4 5.6L20 10l-5.6 2.4L12 18l-2.4-5.6L4 10l5.6-2.4L12 2z"/></svg>
+                </span>
+                <span>Menu &amp; Giá</span>
+              </button>
+              <button type="button" class="quick-tile" data-goto="revenue">
+                <span class="quick-icon qi-mint">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+                </span>
+                <span>Doanh thu</span>
+              </button>
+              <button type="button" class="quick-tile" data-goto="customers">
+                <span class="quick-icon qi-lav">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.5 5-5 8-5s6.2 1.5 8 5"/></svg>
+                </span>
+                <span>Khách hàng</span>
+              </button>
+              <button type="button" class="quick-tile" data-goto="staff" data-admin-only="true">
+                <span class="quick-icon qi-coral">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1.5-3 4-4.5 7-4.5"/><circle cx="17" cy="9" r="3"/><path d="M14 20c1.2-2.2 3.2-3.5 6-3.5"/></svg>
+                </span>
+                <span>Nhân viên</span>
+              </button>
+              <button type="button" class="quick-tile" data-goto="invoices">
+                <span class="quick-icon qi-slate">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8"/></svg>
+                </span>
+                <span>Hóa đơn</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div class="kpi-grid">
           <div class="kpi-card">
             <span class="kpi-label">Doanh thu hôm nay</span>
@@ -459,6 +539,8 @@
         </div>
       </section>
     </main>
+
+    <button type="button" class="mobile-fab" id="mobileFabBtn" aria-label="Tạo hóa đơn nhanh">+</button>
   </div>
 
   <!-- MODAL -->

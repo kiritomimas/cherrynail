@@ -12,6 +12,7 @@ const state = {
   posAppointmentCode: "",
   activeTab: "dashboard",
   menuTableMode: false,
+  revMasked: false,
 };
 
 const CATEGORIES = [
@@ -150,6 +151,17 @@ function renderDashboard() {
   document.getElementById("kpiTodayAppt").textContent = String(todayAppts.length);
   document.getElementById("kpiPendingAppt").textContent = `${pendingAppts.length} lịch đang chờ`;
   document.getElementById("kpiSrvCust").textContent = `${state.services.length} / ${state.customers.length}`;
+
+  // Mobile native-app home summary
+  const [y, m, d] = today.split("-");
+  const mDateEl = document.getElementById("mTodayDate");
+  if (mDateEl) mDateEl.textContent = `Hôm nay, ${d}/${m}/${y}`;
+  const mRevEl = document.getElementById("mKpiTodayRev");
+  if (mRevEl) mRevEl.textContent = state.revMasked ? "********" : fmtVnd(todayRev);
+  const mCntEl = document.getElementById("mKpiTodayCount");
+  if (mCntEl) mCntEl.textContent = `${todayInvoices.length} đơn`;
+  const mApptEl = document.getElementById("mKpiTodayAppt");
+  if (mApptEl) mApptEl.textContent = `${todayAppts.length} lịch`;
 
   const apptBody = document.getElementById("dashApptBody");
   const upcoming = state.appointments.slice(0, 6);
@@ -1069,6 +1081,11 @@ document.querySelectorAll("[data-goto]").forEach((btn) => {
 });
 
 document.getElementById("quickPosBtn").onclick = () => switchTab("pos");
+document.getElementById("mobileFabBtn").onclick = () => switchTab("pos");
+document.getElementById("toggleRevMaskBtn").onclick = () => {
+  state.revMasked = !state.revMasked;
+  renderDashboard();
+};
 document.getElementById("modalCloseBtn").onclick = closeModal;
 document.getElementById("clearCartBtn").onclick = () => {
   state.cart = [];
