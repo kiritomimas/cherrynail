@@ -172,6 +172,7 @@ body {
 .main-content {
   padding: 24px 28px;
   overflow-x: hidden;
+  min-width: 0;
 }
 
 .menu-hero {
@@ -286,12 +287,19 @@ body {
   gap: 16px;
 }
 
+.dashboard-grid > *,
+.pos-layout > * {
+  min-width: 0;
+}
+
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 18px;
   box-shadow: var(--shadow);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .menu-frame {
@@ -416,6 +424,8 @@ input[type="search"] {
 }
 
 .table-wrap {
+  width: 100%;
+  max-width: 100%;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
