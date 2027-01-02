@@ -604,15 +604,19 @@ function renderRevenue() {
   const monthInvs = state.invoices.filter((i) => (i.createdAt || "").startsWith(selMonth));
 
   const sumTotal = (arr) => arr.reduce((s, i) => s + Number(i.total || 0), 0);
+  const admin = isAdmin();
+  const revLabels = document.querySelectorAll("#tab-revenue .kpi-label");
+  if (revLabels[0]) revLabels[0].textContent = admin ? "Doanh thu tiệm theo ngày" : "Doanh thu của bạn theo ngày";
+  if (revLabels[1]) revLabels[1].textContent = admin ? "Doanh thu tiệm theo tháng" : "Doanh thu của bạn theo tháng";
+
   document.getElementById("revShopDay").textContent = fmtVnd(sumTotal(dayInvs));
   document.getElementById("revShopDayCount").textContent = `${dayInvs.length} hóa đơn (${selDate})`;
   document.getElementById("revShopMonth").textContent = fmtVnd(sumTotal(monthInvs));
   document.getElementById("revShopMonthCount").textContent = `${monthInvs.length} hóa đơn (${selMonth})`;
 
-  const names = new Set(state.staff.map((s) => s.name));
-  state.invoices.forEach((i) => {
-    names.add(i.staff || "Chưa gán nhân viên");
-  });
+  const names = admin
+    ? new Set([...state.staff.map((s) => s.name), ...state.invoices.map((i) => i.staff || "Chưa gán nhân viên")])
+    : new Set([defaultPosStaff()].filter(Boolean));
 
   const rows = [...names].map((name) => {
     const match = (inv) => (inv.staff || "Chưa gán nhân viên") === name;
@@ -629,6 +633,16 @@ function renderRevenue() {
 
   rows.sort((a, b) => b.monthRev - a.monthRev || b.dayRev - a.dayRev);
 
+  const totalRowHtml = admin
+    ? `<tr style="background:var(--surface-soft);font-weight:700;">
+        <td data-label="Tổng">Tổng cộng tiệm</td>
+        <td data-label="Số HĐ (Ngày)">${dayInvs.length}</td>
+        <td data-label="Doanh thu ngày">${fmtVnd(sumTotal(dayInvs))}</td>
+        <td data-label="Số HĐ (Tháng)">${monthInvs.length}</td>
+        <td data-label="Doanh thu tháng">${fmtVnd(sumTotal(monthInvs))}</td>
+      </tr>`
+    : "";
+
   const body = document.getElementById("revStaffBody");
   body.innerHTML = rows.length
     ? rows
@@ -641,14 +655,7 @@ function renderRevenue() {
             <td data-label="Doanh thu tháng"><strong>${fmtVnd(r.monthRev)}</strong></td>
           </tr>`
         )
-        .join("") +
-      `<tr style="background:var(--surface-soft);font-weight:700;">
-        <td data-label="Tổng">Tổng cộng tiệm</td>
-        <td data-label="Số HĐ (Ngày)">${dayInvs.length}</td>
-        <td data-label="Doanh thu ngày">${fmtVnd(sumTotal(dayInvs))}</td>
-        <td data-label="Số HĐ (Tháng)">${monthInvs.length}</td>
-        <td data-label="Doanh thu tháng">${fmtVnd(sumTotal(monthInvs))}</td>
-      </tr>`
+        .join("") + totalRowHtml
     : `<tr><td colspan="5" class="empty-state">Chưa có dữ liệu doanh thu</td></tr>`;
 }
 

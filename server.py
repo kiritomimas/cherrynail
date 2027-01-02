@@ -769,6 +769,24 @@ class CherryNailHandler(BaseHTTPRequestHandler):
         with SESSION_LOCK:
             return token, SESSIONS.get(token)
 
+    def _scope_data(self, user):
+        data = read_all_data()
+        if user.get("role") != "admin":
+            my_keys = {
+                str(user.get("name") or "").strip().lower(),
+                str(user.get("username") or "").strip().lower(),
+            } - {""}
+            data["invoices"] = [
+                inv for inv in data.get("invoices", [])
+                if str(inv.get("staff") or "").strip().lower() in my_keys
+            ]
+            data["staff"] = [
+                {"id": s["id"], "name": s["name"], "specialty": s["specialty"], "status": s["status"]}
+                for s in data.get("staff", [])
+            ]
+        data["user"] = user
+        return data
+
     def _require_auth(self, admin_only=False):
         _, user = self._get_session_user()
         if not user:
@@ -806,15 +824,7 @@ class CherryNailHandler(BaseHTTPRequestHandler):
             if not user:
                 return
             try:
-                data = read_all_data()
-                if user.get("role") != "admin":
-                    # Staff only needs active staff names for appointment selection
-                    data["staff"] = [
-                        {"id": s["id"], "name": s["name"], "specialty": s["specialty"], "status": s["status"]}
-                        for s in data.get("staff", [])
-                    ]
-                data["user"] = user
-                self._send_json(200, data)
+                self._send_json(200, self._scope_data(user))
             except Exception as exc:
                 self._send_json(500, {"error": str(exc)})
             return
@@ -895,21 +905,23 @@ class CherryNailHandler(BaseHTTPRequestHandler):
                 sid = upsert_staff(payload)
                 self._send_json(201, {"ok": True, "id": sid, "data": read_all_data()})
             elif path == "/api/customers":
-                if not self._require_auth():
+                user = self._require_auth()
+                if not user:
                     return
                 cid = upsert_customer(payload)
-                self._send_json(201, {"ok": True, "id": cid, "data": read_all_data()})
+                self._send_json(201, {"ok": True, "id": cid, "data": self._scope_data(user)})
             elif path == "/api/appointments":
-                if not self._require_auth():
+                user = self._require_auth()
+                if not user:
                     return
                 aid = upsert_appointment(payload)
-                self._send_json(201, {"ok": True, "id": aid, "data": read_all_data()})
+                self._send_json(201, {"ok": True, "id": aid, "data": self._scope_data(user)})
             elif path == "/api/invoices":
                 user = self._require_auth()
                 if not user:
                     return
                 inv = create_invoice(payload, user=user)
-                self._send_json(201, {"ok": True, "invoice": inv, "data": read_all_data()})
+                self._send_json(201, {"ok": True, "invoice": inv, "data": self._scope_data(user)})
             else:
                 self._send_json(404, {"error": "Endpoint không tồn tại"})
         except PermissionError as exc:
@@ -936,17 +948,19 @@ class CherryNailHandler(BaseHTTPRequestHandler):
                 upsert_staff(payload, sid=sid)
                 self._send_json(200, {"ok": True, "data": read_all_data()})
             elif path.startswith("/api/customers/"):
-                if not self._require_auth():
+                user = self._require_auth()
+                if not user:
                     return
                 cid = path.split("/")[-1]
                 upsert_customer(payload, cid=cid)
-                self._send_json(200, {"ok": True, "data": read_all_data()})
+                self._send_json(200, {"ok": True, "data": self._scope_data(user)})
             elif path.startswith("/api/appointments/"):
-                if not self._require_auth():
+                user = self._require_auth()
+                if not user:
                     return
                 aid = path.split("/")[-1]
                 upsert_appointment(payload, aid=aid)
-                self._send_json(200, {"ok": True, "data": read_all_data()})
+                self._send_json(200, {"ok": True, "data": self._scope_data(user)})
             else:
                 self._send_json(404, {"error": "Endpoint không tồn tại"})
         except KeyError as exc:
