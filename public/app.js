@@ -65,9 +65,6 @@ function applyRolePermissions() {
   const posStaffEl = document.getElementById("posStaff");
   if (posStaffEl) {
     posStaffEl.disabled = !admin;
-    if (!admin || !posStaffEl.value.trim()) {
-      posStaffEl.value = defaultPosStaff();
-    }
   }
   if (!admin && state.activeTab === "staff") {
     switchTab("dashboard");
@@ -245,10 +242,22 @@ function renderPos() {
     .map((c) => `<option value="${c.name}" data-phone="${c.phone}">${c.phone}</option>`)
     .join("");
 
-  document.getElementById("posStaffDatalist").innerHTML = state.staff
-    .filter((s) => s.status !== "Nghỉ")
-    .map((s) => `<option value="${s.name}">${s.specialty || ""}</option>`)
-    .join("");
+  const posStaffEl = document.getElementById("posStaff");
+  const prevStaff = posStaffEl.value;
+  if (isAdmin()) {
+    const activeStaff = state.staff.filter((s) => s.status !== "Nghỉ");
+    posStaffEl.innerHTML =
+      `<option value="admin">admin (Quản trị viên)</option>` +
+      activeStaff
+        .map((s) => `<option value="${s.name}">${s.name}${s.specialty ? ` (${s.specialty})` : ""}</option>`)
+        .join("");
+    const valid = ["admin", ...activeStaff.map((s) => s.name)];
+    posStaffEl.value = valid.includes(prevStaff) ? prevStaff : "admin";
+  } else {
+    const me = defaultPosStaff();
+    posStaffEl.innerHTML = `<option value="${me}">${me}</option>`;
+    posStaffEl.value = me;
+  }
 
   renderCart();
 }
@@ -1019,8 +1028,9 @@ window.apptToPos = (aid) => {
   state.posAppointmentCode = appt.code;
   document.getElementById("posCustomerName").value = appt.customerName;
   document.getElementById("posCustomerPhone").value = appt.phone || "";
+  const activeNames = state.staff.filter((s) => s.status !== "Nghỉ").map((s) => s.name);
   document.getElementById("posStaff").value = isAdmin()
-    ? appt.staff || "admin"
+    ? activeNames.includes(appt.staff) ? appt.staff : "admin"
     : defaultPosStaff();
   switchTab("pos");
   renderCart();

@@ -686,6 +686,17 @@ def create_invoice(payload, user=None):
             staff = str(user.get("name") or user.get("username") or "").strip()
         else:
             staff = str(payload.get("staff", "")).strip() or ADMIN_USER
+            if staff.lower() != ADMIN_USER.lower():
+                valid_staff = set()
+                if "Nhân viên" in wb.sheetnames:
+                    ws_stf = wb["Nhân viên"]
+                    for sr in range(2, ws_stf.max_row + 1):
+                        sname = str(ws_stf.cell(sr, 2).value or "").strip()
+                        sstatus = str(ws_stf.cell(sr, 5).value or "Đang làm").strip()
+                        if sname and sstatus != "Nghỉ":
+                            valid_staff.add(sname.lower())
+                if staff.lower() not in valid_staff:
+                    raise ValueError("Nhân viên thực hiện phải thuộc danh sách nhân viên.")
 
         appointment_id = str(payload.get("appointmentId") or "").strip()
         appt_row = None
